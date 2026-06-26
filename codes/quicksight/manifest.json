@@ -1,0 +1,12 @@
+{
+    "fileLocations": [
+        {
+            "URIPrefixes": [
+                "s3://etl-redshift-processedbucket-mhs/topreviews/"
+            ]
+        }
+    ],
+    "globalUploadSettings": {
+        "format": "PARQUET"
+    }
+}

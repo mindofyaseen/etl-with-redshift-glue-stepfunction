@@ -1,0 +1,22 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Action": [
+                "glue:StartJobRun",
+                "glue:GetJobRun",
+                "glue:GetJobRuns",
+                "glue:BatchStopJobRun"
+            ],
+            "Resource": "*",
+            "Effect": "Allow"
+        },
+        {
+            "Action": [
+                "sns:publish"
+            ],
+            "Resource": "arn:aws:sns:us-east-1:914216784354:redshift-sns-topic",
+            "Effect": "Allow"
+        }
+    ]
+}

@@ -1,0 +1,65 @@
+{
+  "Comment": "Data Pipeline Orchestrator — ETL load then TopReviews export",
+  "StartAt": "ReadFilterJob",
+  "States": {
+
+    "ReadFilterJob": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "DataPipeline-ETL-Job2",
+        "Arguments": {
+          "--db_host":     "default-workgroup.914216784354.us-east-1.redshift-serverless.amazonaws.com",
+          "--db_name":     "dev",
+          "--db_port":     "5439",
+          "--secret_name": "datapipeline/redshift/credentialsss",
+          "--bucket":      "etl-redshift-scriptbucket-mhs",
+          "--file":        "sql/etl.sql"
+        }
+      },
+      "Next": "ReportJob",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "Next": "NotifyFailure",
+          "ResultPath": "$.cause"
+        }
+      ]
+    },
+
+    "ReportJob": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "DataPipeline-ETL-Job3",
+        "Arguments": {
+          "--db_host":     "default-workgroup.914216784354.us-east-1.redshift-serverless.amazonaws.com",
+          "--db_name":     "dev",
+          "--db_port":     "5439",
+          "--secret_name": "datapipeline/redshift/credentialsss",
+          "--bucket":      "etl-redshift-scriptbucket-mhs",
+          "--file":        "sql/topreviews.sql"
+        }
+      },
+      "End": true,
+      "Catch": [
+        {
+          "ErrorEquals": ["States.TaskFailed"],
+          "Next": "NotifyFailure",
+          "ResultPath": "$.cause"
+        }
+      ]
+    },
+
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:us-east-1:914216784354:redshift-sns-topic",
+        "Message.$": "$.cause"
+      },
+      "End": true
+    }
+
+  }
+}
